@@ -37,11 +37,12 @@ in about two seconds.
   `requirements-model.txt`.
 
 ### Registry — `tests/test_registry.py`
-- The committed `config/models.json` loads and describes the `judah` model honestly
+- The committed `config/models.json` loads and describes the configured `logic`
+  class and declared dataset facts honestly
   (single class, subject-specific, not general-purpose).
 - Declared dataset facts are intact (711 / 675 / 36; 368 / 203 / 140; totals reconcile).
 - Duplicate ids, missing `id`, missing `weights`, empty lists and invalid JSON all fail loudly.
-- `JUDETECTOR_MODEL_PATH` overrides only the default model.
+- `LOGIC_MODEL_PATH` overrides only the default model.
 
 ### Metrics — `tests/test_metrics.py`
 - Missing file ⇒ `None`; the dashboard cannot conjure numbers.

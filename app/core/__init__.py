@@ -1,1 +1,1 @@
-"""Core services for JUDEtector (model-agnostic, Streamlit-independent)."""
+"""Core services for LOGIC (model-agnostic, Streamlit-independent)."""

@@ -1,4 +1,4 @@
-"""Design system for the JUDEtector interface.
+"""Design system for the LOGIC interface.
 
 The product is an analysis workspace: a graphite navigation rail frames a light canvas,
 work happens in a small number of bordered cards, and the image and its detections share

@@ -15,7 +15,7 @@ __all__ = ["render"]
 def render() -> None:
     inject_theme()
 
-    page_header("Help", "How JUDEtector works and what the results mean.")
+    page_header("Help", "How LOGIC works and what the results mean.")
 
     section("How it works")
     steps(
@@ -52,7 +52,7 @@ def render() -> None:
     )
 
     note(
-        "Detection is not recognition. JUDEtector locates what the model was trained to "
+        "Detection is not recognition. LOGIC locates what the model was trained to "
         "find. It does not identify people, compare faces or build profiles, and it must "
         "not be used for surveillance or access decisions."
     )

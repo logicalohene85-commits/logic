@@ -1,26 +1,26 @@
-# JUDEtector
+# LOGIC
 
 **An AI-powered object-detection web application** — Python, Streamlit and a
 modular Ultralytics YOLO detector.
 
 | | |
 |---|---|
-| **Student** | Senyo-Dzattah Judah Agbemavor |
-| **Student ID** | PUIT/23110016 |
+| **Student** | Henry Asomani |
+| **Student ID** | PUIT/22110011 |
 | **Programme** | BSc Information Technology |
 | **Institution** | Pentecost University |
 
 > **Status — Milestone 1 (application foundation) complete.**
-> The full interface, the model-agnostic detection layer and the automated test
-> suite are implemented and passing. **A trained model is not yet connected** —
-> the repository deliberately ships no weights. See
+> The full interface, model-agnostic detection layer and automated test suite are
+> implemented. The model is configured to load `models/best.pt`, but weights are
+> excluded from Git; a fresh clone must supply them. See
 > [Connecting your model](docs/MODEL_INTEGRATION.md).
 
 ---
 
 ## What it does
 
-JUDEtector runs a trained YOLO detector over an uploaded image or a browser camera
+LOGIC runs a trained YOLO detector over an uploaded image or a browser camera
 snapshot and reports:
 
 - bounding boxes drawn on the image, with class label and confidence per box;
@@ -38,9 +38,9 @@ registered by editing `config/models.json`.
 - **No invented results.** With no weights, no model and no evaluation record, the
   app says so and shows nothing. There is no placeholder number, no guessed box and
   no fallback metric anywhere in the codebase — and the test suite enforces that.
-- **No general-purpose claims.** The only registered model is trained on a
-  single-class (`judah`) dataset. It is subject-specific, and every working page
-  carries that warning.
+- **No general-purpose claims.** The only registered model is subject-specific.
+  Its checkpoint exposes `LOGIC` and `Class 0`; the app displays `LOGIC` as `logic`.
+  Every working page carries the scope warning.
 - **No face recognition.** This system detects; it does not identify people.
 - **No committed data.** Datasets, private images and model weights are git-ignored.
 
@@ -95,10 +95,9 @@ trusted, short-lived preview environments rather than public deployments.
 
 ```bash
 pip install -r requirements-model.txt      # ultralytics + torch
-mkdir -p models/judah-face-v1
-cp /path/to/your/best.pt models/judah-face-v1/best.pt
+cp /path/to/your/best.pt models/best.pt
 # ...or leave the file where it is and:
-export JUDETECTOR_MODEL_PATH=/absolute/path/to/best.pt
+export LOGIC_MODEL_PATH=/absolute/path/to/best.pt
 
 streamlit run app/main.py
 ```
@@ -208,9 +207,9 @@ of raising into a stack trace.
 
 | Setting | Default | Override |
 |---|---|---|
-| Model registry | `config/models.json` | `JUDETECTOR_REGISTRY` |
-| Active weights | per registry entry | `JUDETECTOR_MODEL_PATH` |
-| Metrics directory | `metrics/` | `JUDETECTOR_METRICS_DIR` |
+| Model registry | `config/models.json` | `LOGIC_REGISTRY` |
+| Active weights | per registry entry | `LOGIC_MODEL_PATH` |
+| Metrics directory | `metrics/` | `LOGIC_METRICS_DIR` |
 | Confidence threshold | 0.25 | sidebar slider |
 | IoU threshold | 0.45 | sidebar slider |
 | Max upload | 25 MB | `.streamlit/config.toml` |
@@ -235,21 +234,21 @@ its inverse (no weights ⇒ no detections). Details: [`docs/TESTING.md`](docs/TE
 
 ## Model and data
 
-**Model (`judah-face-v1`)** — a single-class Ultralytics detector for the subject
-`judah`, trained by the project author on the `judy-face-detection` dataset. It is
-**not** a validated general-purpose face detector. No metrics are recorded in this
-repository yet; the developer page reports that fact rather than filling the gap.
+**Model (`logic-face-v1`)** — an Ultralytics detector whose checkpoint exposes
+`LOGIC` and `Class 0`; the app displays `LOGIC` as `logic`. It is subject-specific,
+not a validated general-purpose face detector. The weights are local and are not
+committed; no metrics are recorded in this repository yet.
 
 **Dataset (`judy-face-detection`, declared by the author)** — 711 images
-(675 annotated, 36 reserved for later annotation), one class `judah`, split
-368 train / 203 val / 140 test. The dataset itself is not stored here.
+(675 annotated, 36 reserved for later annotation), one class `logic`,
+split 368 train / 203 val / 140 test. The dataset itself is not stored here.
 
 Evaluation numbers belong in `metrics/<model-id>.json` — see
 [`metrics/README.md`](metrics/README.md).
 
 ## Ethics
 
-Detection is not recognition: JUDEtector locates objects, it does not identify
+Detection is not recognition: LOGIC locates objects, it does not identify
 people. Images should only be processed with the knowledge and consent of the
 people in them. Uploads are processed in memory and are not written to disk;
 session statistics store filenames and counts, not image content. See the Help page
@@ -258,7 +257,7 @@ in the running app for the full statement.
 ## Roadmap
 
 - [x] **Milestone 1** — foundation, interface, modular detector integration, tests
-- [ ] **Milestone 2** — connect the trained `judah` model; verify labels and latency
+- [ ] **Milestone 2** — connect the trained model; verify the displayed `logic` label and latency
 - [ ] **Milestone 3** — record real evaluation metrics; surface them on the developer page
 - [ ] **Milestone 4** — register a general-purpose face detector; compare models
 - [ ] **Milestone 5** — deployment, demo script and report evidence

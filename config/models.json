@@ -1,29 +1,30 @@
 {
   "schema_version": 1,
-  "default_model_id": "judah-face-v1",
+  "default_model_id": "logic-face-v1",
   "models": [
     {
-      "id": "judah-face-v1",
-      "display_name": "JUDEtector — judah model (v1)",
+      "id": "logic-face-v1",
+      "display_name": "LOGIC detector (v1)",
       "enabled": true,
       "kind": "subject_specific",
       "is_general_purpose": false,
-      "weights": "models/judah-face-v1/best.pt",
-      "declared_labels": ["judah"],
+      "weights": "models/best.pt",
+      "declared_labels": ["logic"],
+      "label_aliases": {"LOGIC": "logic"},
       "task": "detect",
-      "description": "A single-class Ultralytics YOLO detector trained on the author's own 'judy-face-detection' dataset. The only class is 'judah', so this model is subject-specific and is NOT a validated general-purpose face detector.",
+      "description": "An Ultralytics YOLO detector whose checkpoint classes are 'LOGIC' and 'Class 0'; the app displays 'LOGIC' as 'logic'. It is subject-specific and is NOT a validated general-purpose face detector.",
       "provenance": {
         "dataset_name": "judy-face-detection",
         "dataset_platform": "Ultralytics Dataset (declared by project author)",
         "training_status": "Trained — one model exists (not retrained, not modified by this application)",
-        "weights_location": "Not committed to Git. Place at the path above or set JUDETECTOR_MODEL_PATH.",
+        "weights_location": "Not committed to Git. Place at the path above or set LOGIC_MODEL_PATH.",
         "metrics_recorded": false
       },
       "dataset": {
         "total_images": 711,
         "annotated_images": 675,
         "unannotated_reserved": 36,
-        "classes": ["judah"],
+        "classes": ["logic"],
         "split": {
           "train": 368,
           "val": 203,
@@ -31,7 +32,7 @@
         },
         "source": "Declared by the project author from Ultralytics"
       },
-      "metrics_file": "metrics/judah-face-v1.json"
+      "metrics_file": "metrics/logic-face-v1.json"
     }
   ]
 }

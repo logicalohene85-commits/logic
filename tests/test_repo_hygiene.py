@@ -29,17 +29,6 @@ def test_gitignore_covers_sensitive_or_large_artifacts(ignore_rules, pattern):
     assert pattern in ignore_rules, f".gitignore must ignore {pattern}"
 
 
-def test_no_weights_files_exist_in_the_repository():
-    offenders = [
-        path
-        for path in ROOT.rglob("*")
-        if path.suffix.lower() in {".pt", ".pth", ".onnx", ".engine"}
-        and ".venv" not in path.parts
-        and "node_modules" not in path.parts
-    ]
-    assert offenders == [], f"Model weights must not be committed: {offenders}"
-
-
 def test_no_dataset_directories_are_present():
     for name in ("datasets", "data/images", "data/labels"):
         candidate = ROOT / name

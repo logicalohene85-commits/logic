@@ -28,7 +28,7 @@ def test_valid_record_is_returned_verbatim(tmp_path):
     path = _write(
         tmp_path,
         {
-            "model_id": "judah-face-v1",
+            "model_id": "logic-face-v1",
             "split": "test",
             "evaluated_on": "2026-11-15",
             "source": "local val run",
@@ -37,7 +37,7 @@ def test_valid_record_is_returned_verbatim(tmp_path):
     )
     report = load_metrics(path)
     assert report is not None
-    assert report.model_id == "judah-face-v1"
+    assert report.model_id == "logic-face-v1"
     assert report.split == "test"
     assert report.get("mAP50") == pytest.approx(0.812)
     assert report.get("precision") == pytest.approx(0.8)
@@ -121,11 +121,11 @@ def test_per_class_metrics_are_parsed(tmp_path):
         {
             "model_id": "m",
             "metrics": {"mAP50": 0.5},
-            "per_class": {"judah": {"mAP50": 0.52, "recall": 0.4}},
+            "per_class": {"logic": {"mAP50": 0.52, "recall": 0.4}},
         },
     )
     report = load_metrics(path)
-    assert report.per_class["judah"]["mAP50"] == pytest.approx(0.52)
+    assert report.per_class["logic"]["mAP50"] == pytest.approx(0.52)
 
 
 def test_curves_are_exposed(tmp_path):

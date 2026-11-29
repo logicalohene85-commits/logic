@@ -1,10 +1,10 @@
-# JUDEtector — AI Face Detection System
-## Project Proposal (Pre-Implementation)
+# LOGIC — AI Face Detection System
+## Project Proposal (Historical Draft)
 
-**Student:** Senyo-Dzattah Judah Agbemavor
-**Student ID:** PUIT/23110016
+**Student:** Henry Asomani
+**Student ID:** PUIT/22110011
 **Programme:** BSc Information Technology, Pentecost University
-**Document status:** Proposal for supervisor/student approval — **no implementation has begun**
+**Document status:** Historical pre-implementation proposal. The application foundation is now complete; see [`README.md`](../README.md) for current status.
 **Version:** 1.0 · 2 November 2026
 
 ---
@@ -15,7 +15,7 @@ You asked me to inspect and preserve prior work rather than assume its status. I
 
 | Location checked | What was found | Status |
 |---|---|---|
-| `judahsenyodzattah-star/judetector` (this repo) | Only a 2-line `README.md` ("face detector"). 1 commit, 1 file, no `.gitignore`. | **Empty scaffold** |
+| `logicsenyodzattah-star/judetector` (this repo) | Only a 2-line `README.md` ("face detector"). 1 commit, 1 file, no `.gitignore`. | **Empty scaffold** |
 | Branches, stashes, tags, full object history of this repo | Only `main` + this working branch at the same commit. No stashes, no tags, no deleted files in history. | **Nothing hidden** |
 | All 9 of your GitHub repositories | Found `data-annotation-first-batch` ("face detection", created 26 Oct 2026) — the only face-related repo. | See below |
 | `data-annotation-first-batch` contents | 2 files only: `README.md` (a 4.5 KB essay about what data annotation is) and `AI_ML_Practice_Notebook.ipynb` (a beginner AI/ML study workbook). Full history = 3 commits, largest blob 27 KB. | **Documentation only** |
@@ -574,4 +574,4 @@ Environment pinned in `requirements.txt`; model version displayed in the app foo
 
 ---
 
-**Status: awaiting your approval.** No code, dataset, or configuration will be created until you confirm — and until D1–D6 are answered, since D1/D2 change the dataset chapter and D3/D4 change the training plan.
+**Historical status:** This approval gate applied to the original proposal and is no longer active. Refer to [`README.md`](../README.md) for the current project status.

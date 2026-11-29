@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import time
 from abc import ABC, abstractmethod
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -173,6 +173,7 @@ class UltralyticsDetector(Detector):
         *,
         display_name: str = "",
         declared_labels: Sequence[str] = (),
+        label_aliases: Mapping[str, str] | None = None,
         is_general_purpose: bool = False,
         model_loader: ModelLoader | None = None,
     ) -> None:
@@ -181,6 +182,7 @@ class UltralyticsDetector(Detector):
         self.weights_path = Path(weights_path)
         self.is_general_purpose = is_general_purpose
         self._declared_labels: tuple[str, ...] = tuple(declared_labels)
+        self._label_aliases = dict(label_aliases or {})
         self._labels: tuple[str, ...] = self._declared_labels
         self._labels_source: str = "declared" if self._declared_labels else "unknown"
         self._model_loader = model_loader
@@ -208,7 +210,7 @@ class UltralyticsDetector(Detector):
         if not self.is_available():
             raise ModelUnavailableError(
                 f"Model weights not found at '{self.weights_path}'. "
-                "Place the trained weights at that path, or set JUDETECTOR_MODEL_PATH "
+                "Place the trained weights at that path, or set LOGIC_MODEL_PATH "
                 "to an existing .pt file. No detections can be produced without weights."
             )
 
@@ -225,9 +227,10 @@ class UltralyticsDetector(Detector):
         names = getattr(model, "names", None)
         if isinstance(names, dict) and names:
             try:
-                ordered = tuple(str(names[key]) for key in sorted(names))
+                model_labels = tuple(str(names[key]) for key in sorted(names))
             except TypeError:
-                ordered = tuple(str(value) for value in names.values())
+                model_labels = tuple(str(value) for value in names.values())
+            ordered = tuple(self._label_aliases.get(label, label) for label in model_labels)
             if ordered:
                 self._labels = ordered
                 self._labels_source = "model"

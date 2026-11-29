@@ -1,7 +1,7 @@
 """Model registry: the configurable list of available detectors.
 
 Adding a new model is a configuration edit (`config/models.json`), not a code
-change. That is what lets a subject-specific `judah` model be replaced later by
+change. That is what lets a subject-specific model be replaced later by
 a genuine general-purpose face detector.
 """
 
@@ -32,6 +32,7 @@ class ModelSpec:
     enabled: bool = True
     task: str = "detect"
     declared_labels: tuple[str, ...] = ()
+    label_aliases: tuple[tuple[str, str], ...] = ()
     description: str = ""
     metrics_file: Path | None = None
     dataset: dict[str, Any] | None = None
@@ -67,6 +68,18 @@ class ModelSpec:
         labels = payload.get("declared_labels") or []
         if not isinstance(labels, (list, tuple)):
             raise RegistryError(f"Model '{model_id}': 'declared_labels' must be a list.")
+        raw_aliases = payload.get("label_aliases", {})
+        if not isinstance(raw_aliases, dict) or any(
+            not isinstance(source, str)
+            or not source
+            or not isinstance(alias, str)
+            or not alias
+            for source, alias in raw_aliases.items()
+        ):
+            raise RegistryError(
+                f"Model '{model_id}': 'label_aliases' must map non-empty class labels "
+                "to non-empty display labels."
+            )
 
         return cls(
             id=model_id,
@@ -77,6 +90,7 @@ class ModelSpec:
             enabled=bool(payload.get("enabled", True)),
             task=str(payload.get("task", "detect")),
             declared_labels=tuple(str(label) for label in labels),
+            label_aliases=tuple(raw_aliases.items()),
             description=str(payload.get("description", "")),
             metrics_file=(
                 config.resolve_path(metrics_file, base=project_root)
@@ -97,6 +111,7 @@ class ModelSpec:
             "enabled": self.enabled,
             "task": self.task,
             "declared_labels": list(self.declared_labels),
+            "label_aliases": dict(self.label_aliases),
             "description": self.description,
             "metrics_file": str(self.metrics_file) if self.metrics_file else None,
             "dataset": self.dataset,
@@ -163,7 +178,7 @@ class ModelRegistry:
         if not registry_path.is_file():
             raise RegistryError(
                 f"Model registry not found at '{registry_path}'. "
-                "Restore config/models.json or set JUDETECTOR_REGISTRY."
+                "Restore config/models.json or set LOGIC_REGISTRY."
             )
         try:
             payload = json.loads(registry_path.read_text(encoding="utf-8"))
@@ -175,7 +190,7 @@ class ModelRegistry:
 
 
 def _apply_weights_override(registry: ModelRegistry) -> ModelRegistry:
-    """Honour JUDETECTOR_MODEL_PATH for the default model, if set."""
+    """Honour LOGIC_MODEL_PATH for the default model, if set."""
     override = config.get_model_path_override()
     if override is None:
         return registry
@@ -203,6 +218,7 @@ def build_detector(spec: ModelSpec, *, model_loader: Any | None = None) -> Detec
         weights_path=spec.weights_path,
         display_name=spec.display_name,
         declared_labels=spec.declared_labels,
+        label_aliases=dict(spec.label_aliases),
         is_general_purpose=spec.is_general_purpose,
         model_loader=model_loader,
     )

@@ -8,7 +8,7 @@ from app.core.detector import Detection
 from app.core.rendering import BOX_COLOURS, confidence_colour, draw_detections, side_by_side
 
 
-def _detection(x1=10, y1=10, x2=100, y2=80, conf=0.9, label="judah"):
+def _detection(x1=10, y1=10, x2=100, y2=80, conf=0.9, label="logic"):
     return Detection((x1, y1, x2, y2), conf, label)
 
 

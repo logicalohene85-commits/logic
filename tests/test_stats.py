@@ -21,7 +21,7 @@ def _run(face_count=2, mean_conf=0.8, source="upload", ms=100.0):
     return DetectionRun(
         source=source,
         filename="image.jpg",
-        model_id="judah-face-v1",
+        model_id="logic-face-v1",
         face_count=face_count,
         image_width=640,
         image_height=480,
@@ -31,7 +31,7 @@ def _run(face_count=2, mean_conf=0.8, source="upload", ms=100.0):
         min_confidence=0.5 if mean_conf else None,
         max_confidence=0.99 if mean_conf else None,
         inference_ms=ms,
-        labels=("judah",) if face_count else (),
+        labels=("logic",) if face_count else (),
     )
 
 
@@ -41,7 +41,7 @@ def test_record_and_read_back():
     runs = get_runs(state)
     assert len(runs) == 1
     assert runs[0].face_count == 2
-    assert runs[0].labels == ("judah",)
+    assert runs[0].labels == ("logic",)
     assert state[STATE_KEY]
 
 

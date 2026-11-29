@@ -476,8 +476,9 @@ def _write_single_model_registry(tmp_path: Path, weights: Path, **extra) -> Path
                         "display_name": "Fixture model",
                         "weights": str(weights),
                         "kind": "subject_specific",
-                        "declared_labels": ["judah"],
-                        "dataset": {"total_images": 4, "classes": ["judah"]},
+                        "declared_labels": ["logic"],
+                        "label_aliases": {"trained_label": "logic"},
+                        "dataset": {"total_images": 4, "classes": ["logic"]},
                         **extra,
                     }
                 ],
@@ -493,7 +494,7 @@ def _install_fake_model(monkeypatch, rows):
     from app.core.detector import UltralyticsDetector
     from tests.conftest import FakeModel
 
-    fake_model = FakeModel(rows)
+    fake_model = FakeModel(rows, names={0: "trained_label"})
 
     def fake_build(spec, **_kwargs):
         return UltralyticsDetector(
@@ -501,6 +502,7 @@ def _install_fake_model(monkeypatch, rows):
             spec.weights_path,
             display_name=spec.display_name,
             declared_labels=spec.declared_labels,
+            label_aliases=dict(spec.label_aliases),
             model_loader=lambda _path: fake_model,
         )
 
@@ -576,11 +578,14 @@ def test_detect_runs_end_to_end_and_reports_real_scores(tmp_path, monkeypatch, p
 
     recorded = at.session_state.get("detection_runs")
     assert recorded and recorded[0]["face_count"] == 2
-    assert recorded[0]["labels"] == ["judah"]
+    assert recorded[0]["labels"] == ["logic"]
 
 
-def test_detect_fabricates_nothing_when_analysis_is_unavailable(tmp_path, png_bytes):
+def test_detect_fabricates_nothing_when_analysis_is_unavailable(
+    tmp_path, monkeypatch, png_bytes
+):
     """The critical honesty test: an upload with no model yields no boxes."""
+    monkeypatch.setenv(config.ENV_MODEL_PATH, str(tmp_path / "missing.pt"))
     at = _run_page(tmp_path, "detect")
     at.file_uploader[0].upload("sample.png", png_bytes, "image/png").run()
     at.button[0].click().run()
@@ -676,7 +681,7 @@ def test_developer_page_shows_the_last_analysis_error(tmp_path):
         "at": "2026-11-03T10:00:00+00:00",
         "source": "upload",
         "title": "Model weights are not available",
-        "message": "No weights file was found at 'models/judah-face-v1/best.pt'.",
+        "message": "No weights file was found at 'models/best.pt'.",
         "unavailable": True,
     }
     at.run()
@@ -744,7 +749,7 @@ def test_developer_page_summarises_session_activity(tmp_path):
         {
             "source": "upload",
             "filename": "example.jpg",
-            "model_id": "judah-face-v1",
+            "model_id": "logic-face-v1",
             "face_count": 3,
             "image_width": 640,
             "image_height": 480,
@@ -754,7 +759,7 @@ def test_developer_page_summarises_session_activity(tmp_path):
             "min_confidence": 0.61,
             "max_confidence": 0.94,
             "inference_ms": 120.0,
-            "labels": ["judah"],
+            "labels": ["logic"],
             "timestamp": "2026-11-03T10:00:00+00:00",
         }
     ]

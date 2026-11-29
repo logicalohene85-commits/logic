@@ -16,12 +16,13 @@ from app.core.registry import ModelRegistry, ModelSpec, build_detector
 def test_real_project_registry_loads():
     registry = ModelRegistry.load()
     assert registry.specs, "config/models.json should define at least one model"
-    assert registry.get("judah-face-v1") is not None
+    assert registry.get("logic-face-v1") is not None
 
 
 def test_real_registry_describes_the_subject_model_honestly():
-    spec = ModelRegistry.load().get("judah-face-v1")
-    assert spec.declared_labels == ("judah",)
+    spec = ModelRegistry.load().get("logic-face-v1")
+    assert spec.declared_labels == ("logic",)
+    assert spec.label_aliases == (("LOGIC", "logic"),)
     assert spec.is_general_purpose is False
     assert spec.is_subject_specific is True
     assert spec.kind == "subject_specific"
@@ -29,7 +30,7 @@ def test_real_registry_describes_the_subject_model_honestly():
 
 
 def test_real_registry_carries_the_declared_dataset_facts():
-    dataset = ModelRegistry.load().get("judah-face-v1").dataset
+    dataset = ModelRegistry.load().get("logic-face-v1").dataset
     assert dataset["total_images"] == 711
     assert dataset["annotated_images"] == 675
     assert dataset["unannotated_reserved"] == 36
@@ -37,17 +38,20 @@ def test_real_registry_carries_the_declared_dataset_facts():
     assert dataset["split"]["train"] + dataset["split"]["val"] + dataset["split"]["test"] == 711
 
 
-def test_weights_path_is_absolute_and_currently_missing():
-    spec = ModelRegistry.load().get("judah-face-v1")
-    assert spec.weights_path.is_absolute()
-    # The repository deliberately does not ship weights.
-    assert spec.weights_present is False
+def test_real_registry_declares_display_class_label():
+    dataset = ModelRegistry.load().get("logic-face-v1").dataset
+    assert dataset["classes"] == ["logic"]
+
+
+def test_weights_path_resolves_to_configured_model_file():
+    spec = ModelRegistry.load().get("logic-face-v1")
+    assert spec.weights_path == config.PROJECT_ROOT / "models" / "best.pt"
 
 
 def test_disabled_models_are_not_enabled():
     registry = ModelRegistry.load()
     enabled_ids = {spec.id for spec in registry.enabled()}
-    assert "judah-face-v1" in enabled_ids
+    assert "logic-face-v1" in enabled_ids
     assert "general-face-v1" not in enabled_ids
 
 
@@ -90,6 +94,18 @@ def test_registry_from_dict_resolves_relative_paths(registry_payload, tmp_path):
     spec = registry.get("model-a")
     assert spec.weights_path == tmp_path / "models" / "a" / "best.pt"
     assert spec.is_general_purpose is False
+
+
+def test_registry_rejects_malformed_label_aliases(registry_payload):
+    registry_payload["models"][0]["label_aliases"] = ["trained_label", "logic"]
+    with pytest.raises(RegistryError, match="label_aliases"):
+        ModelRegistry.from_dict(registry_payload)
+
+
+def test_registry_serializes_label_aliases(registry_payload):
+    registry_payload["models"][0]["label_aliases"] = {"trained_label": "logic"}
+    spec = ModelRegistry.from_dict(registry_payload).get("model-a")
+    assert spec.to_dict()["label_aliases"] == {"trained_label": "logic"}
 
 
 def test_registry_load_from_file(tmp_path, registry_payload):
@@ -138,7 +154,7 @@ def test_build_detector_returns_configured_detector(weights_file, registry_paylo
         id="model-a",
         display_name="Model A",
         weights_path=weights_file,
-        declared_labels=("judah",),
+        declared_labels=("logic",),
     )
     detector = build_detector(spec)
     assert isinstance(detector, UltralyticsDetector)

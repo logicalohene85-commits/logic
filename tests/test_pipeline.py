@@ -14,7 +14,7 @@ def _spec(weights, *, general=False):
         id="test-model",
         display_name="Test model",
         weights_path=weights,
-        declared_labels=("judah",),
+        declared_labels=("logic",),
         is_general_purpose=general,
     )
 

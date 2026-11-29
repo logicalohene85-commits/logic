@@ -32,6 +32,7 @@ def _cached_detector(
     weights_path: str,
     display_name: str,
     declared_labels: tuple[str, ...],
+    label_aliases: tuple[tuple[str, str], ...],
     is_general_purpose: bool,
 ) -> Detector:
     spec = ModelSpec(
@@ -39,6 +40,7 @@ def _cached_detector(
         display_name=display_name,
         weights_path=Path(weights_path),
         declared_labels=declared_labels,
+        label_aliases=label_aliases,
         is_general_purpose=is_general_purpose,
     )
     return build_detector(spec)
@@ -51,6 +53,7 @@ def get_detector(spec: ModelSpec) -> Detector:
         str(spec.weights_path),
         spec.display_name,
         spec.declared_labels,
+        spec.label_aliases,
         spec.is_general_purpose,
     )
 

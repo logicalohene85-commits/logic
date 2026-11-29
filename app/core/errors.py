@@ -1,4 +1,4 @@
-"""Domain errors for JUDEtector.
+"""Domain errors for LOGIC.
 
 Every error here is *reportable*: the UI catches them and shows the user what is
 actually wrong (missing weights, missing package, bad image) instead of crashing

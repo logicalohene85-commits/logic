@@ -32,26 +32,32 @@ SUPPORTED_IMAGE_TYPES: tuple[str, ...] = ("jpg", "jpeg", "png", "webp", "bmp")
 MAX_RECORDED_RUNS: int = 200
 
 # Environment variable names.
-ENV_REGISTRY_PATH = "JUDETECTOR_REGISTRY"
-ENV_METRICS_DIR = "JUDETECTOR_METRICS_DIR"
-ENV_MODEL_PATH = "JUDETECTOR_MODEL_PATH"
+ENV_REGISTRY_PATH = "LOGIC_REGISTRY"
+ENV_METRICS_DIR = "LOGIC_METRICS_DIR"
+ENV_MODEL_PATH = "LOGIC_MODEL_PATH"
+LEGACY_ENV_REGISTRY_PATH = "JUDETECTOR_REGISTRY"
+LEGACY_ENV_METRICS_DIR = "JUDETECTOR_METRICS_DIR"
+LEGACY_ENV_MODEL_PATH = "JUDETECTOR_MODEL_PATH"
 
 
-def _env_path(name: str) -> Path | None:
-    raw = os.environ.get(name, "").strip()
-    if not raw:
-        return None
-    return Path(raw).expanduser()
+def _env_path(name: str, *legacy_names: str) -> Path | None:
+    for env_name in (name, *legacy_names):
+        raw = os.environ.get(env_name, "").strip()
+        if raw:
+            return Path(raw).expanduser()
+    return None
 
 
 def get_registry_path() -> Path:
     """Path to the model registry JSON file."""
-    return _env_path(ENV_REGISTRY_PATH) or DEFAULT_REGISTRY_PATH
+    return (
+        _env_path(ENV_REGISTRY_PATH, LEGACY_ENV_REGISTRY_PATH) or DEFAULT_REGISTRY_PATH
+    )
 
 
 def get_metrics_dir() -> Path:
     """Directory containing evaluation metrics records."""
-    return _env_path(ENV_METRICS_DIR) or DEFAULT_METRICS_DIR
+    return _env_path(ENV_METRICS_DIR, LEGACY_ENV_METRICS_DIR) or DEFAULT_METRICS_DIR
 
 
 def get_model_path_override() -> Path | None:
@@ -60,7 +66,7 @@ def get_model_path_override() -> Path | None:
     Lets you point the app at weights stored outside the repository
     (e.g. a Drive sync folder) without editing committed config.
     """
-    return _env_path(ENV_MODEL_PATH)
+    return _env_path(ENV_MODEL_PATH, LEGACY_ENV_MODEL_PATH)
 
 
 def resolve_path(path: str | Path, *, base: Path | None = None) -> Path:

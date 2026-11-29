@@ -55,7 +55,7 @@ def analyse_image(
             error_title="Model weights are not available",
             error_message=(
                 f"No weights file was found at '{spec.weights_path}'. "
-                "JUDEtector will not display detections it cannot produce."
+                "LOGIC will not display detections it cannot produce."
             ),
         )
 

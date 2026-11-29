@@ -60,7 +60,7 @@ class FakeModel:
     """Mimics `YOLO(...)`: has `.names` and is callable returning [result]."""
 
     def __init__(self, rows=(), names=None, with_confidence: bool = True):
-        self.names = names if names is not None else {0: "judah"}
+        self.names = names if names is not None else {0: "logic"}
         self._rows = list(rows)
         self._with_confidence = with_confidence
         self.calls: list[dict] = []
@@ -115,7 +115,7 @@ def registry_payload() -> dict:
                 "weights": "models/a/best.pt",
                 "kind": "subject_specific",
                 "is_general_purpose": False,
-                "declared_labels": ["judah"],
+                "declared_labels": ["logic"],
                 "dataset": {"total_images": 10},
             },
             {

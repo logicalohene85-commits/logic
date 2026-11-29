@@ -1,4 +1,4 @@
-"""JUDEtector — application entry point.
+"""LOGIC — application entry point.
 
 Run locally with:
 
@@ -54,7 +54,7 @@ def _model_state() -> tuple[str, str]:
 
 def main() -> None:
     st.set_page_config(
-        page_title="JUDEtector",
+        page_title="LOGIC",
         page_icon=str(MARK_PATH) if MARK_PATH.is_file() else None,
         layout="wide",
         initial_sidebar_state="auto",

@@ -54,6 +54,21 @@ def test_model_path_override_reads_environment(tmp_path, monkeypatch):
     assert config.get_model_path_override() == target
 
 
+def test_legacy_model_path_override_remains_supported(tmp_path, monkeypatch):
+    target = tmp_path / "legacy-weights.pt"
+    monkeypatch.delenv(config.ENV_MODEL_PATH, raising=False)
+    monkeypatch.setenv(config.LEGACY_ENV_MODEL_PATH, str(target))
+    assert config.get_model_path_override() == target
+
+
+def test_new_model_path_override_takes_precedence(tmp_path, monkeypatch):
+    current = tmp_path / "logic-weights.pt"
+    legacy = tmp_path / "old-weights.pt"
+    monkeypatch.setenv(config.ENV_MODEL_PATH, str(current))
+    monkeypatch.setenv(config.LEGACY_ENV_MODEL_PATH, str(legacy))
+    assert config.get_model_path_override() == current
+
+
 def test_empty_env_var_is_treated_as_unset(monkeypatch):
     monkeypatch.setenv(config.ENV_MODEL_PATH, "   ")
     assert config.get_model_path_override() is None

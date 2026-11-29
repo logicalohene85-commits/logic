@@ -9,12 +9,12 @@ record exists, the Dashboard says so and shows no numbers.
 
 ## Recording your metrics
 
-Create `metrics/<model-id>.json` — e.g. `metrics/judah-face-v1.json`:
+Create `metrics/<model-id>.json` — e.g. `metrics/logic-face-v1.json`:
 
 ```json
 {
-  "model_id": "judah-face-v1",
-  "model_name": "judah model v1",
+  "model_id": "logic-face-v1",
+  "model_name": "LOGIC detector v1",
   "split": "test",
   "evaluated_on": "2026-11-15",
   "source": "Ultralytics HUB evaluation on the held-out test split",
@@ -25,7 +25,7 @@ Create `metrics/<model-id>.json` — e.g. `metrics/judah-face-v1.json`:
     "recall": 0.0
   },
   "per_class": {
-    "judah": { "mAP50": 0.0, "precision": 0.0, "recall": 0.0 }
+    "logic": { "mAP50": 0.0, "precision": 0.0, "recall": 0.0 }
   },
   "curves": ["curves/pr_curve.png"],
   "notes": "Copied from my own evaluation run; no values changed."
@@ -33,6 +33,8 @@ Create `metrics/<model-id>.json` — e.g. `metrics/judah-face-v1.json`:
 ```
 
 Replace the `0.0` placeholders with **your** actual values.
+Use the displayed class label (`logic`) for `per_class`; the checkpoint metadata
+may still name that class `logic`.
 
 ### Rules the loader enforces
 

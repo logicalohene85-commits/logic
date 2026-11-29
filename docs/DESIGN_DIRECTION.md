@@ -1,4 +1,4 @@
-# JUDEtector — design direction
+# LOGIC — design direction
 
 **Pass 1: exploration.** Approved direction: *Mostly A — Proof, with B's fixed-column
 readout for detection results only.* Implementation notes and the review outcome are in
@@ -133,7 +133,7 @@ describes the real image. Home and the workspace speak the same language.
 
 ```
  sheet ───────────────────────────────────────────────────────────────────────────────
- │ JUDEtector                                        Detect   Camera   Help          │  native nav, hairline under
+ │ LOGIC                                        Detect   Camera   Help          │  native nav, hairline under
  │                                                                                  │
  │  See exactly                                    ╭ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─╮ │
  │                                                 │ ╭─────────────────────────╮ │ │  crop marks
@@ -151,7 +151,7 @@ describes the real image. Home and the workspace speak the same language.
  │  UPLOAD OR CAPTURE      ANALYSE          REVIEW             DOWNLOAD             │
  │  ●──────────────────────●────────────────●──────────────────●                    │  4 stations on one rule
  │                                                                                  │
- │  JUDEtector · images are processed in memory and never stored                    │
+ │  LOGIC · images are processed in memory and never stored                    │
  │  Detection is not recognition.                                    Help →         │
  sheet ───────────────────────────────────────────────────────────────────────────────
 ```
@@ -267,7 +267,7 @@ from real image dimensions.
 ### 3.4 Homepage wireframe
 
 ```
- │ JUDEtector                          image analysis      │ 01 Home  02 Detect  03 Camera │
+ │ LOGIC                          image analysis      │ 01 Home  02 Detect  03 Camera │
  ├──────────────────────────────────────────────────────────────────────────────────────────
  │ ┌ 01 ────────────────────────────────────────────────┐
  │ │  Load an image                                     │

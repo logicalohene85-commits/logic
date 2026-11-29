@@ -21,7 +21,7 @@ request is to learn from a live commercial product.
 
 Labelling used below: **[OBS]** directly observed in a screenshot, **[DOC]** stated in
 Ultralytics documentation, **[INF]** inferred or estimated by me, **[OURS]** a decision for
-JUDEtector rather than a claim about Ultralytics.
+LOGIC rather than a claim about Ultralytics.
 
 Screenshot dimensions limit precision: the images are ~500 px wide, so measurements
 (spacing, type sizes, radii) are **estimates**, not CSS values. I have not reproduced any
@@ -36,7 +36,7 @@ Ultralytics branding, wordmark, artwork or screen layout.
 **[OBS]** A persistent dark left rail (~190 px at a 1600 px viewport) against a light warm
 canvas, with content in a max-width band and a slim top bar above it. The frame is the same
 on every page; only the content region changes. This is the single biggest structural
-difference from JUDEtector, where each page renders as a loose document on the canvas.
+difference from LOGIC, where each page renders as a loose document on the canvas.
 
 **[OBS]** The content region is composed of **bordered white cards** with a card header
 (small title, optional inline tab strip, right-aligned actions) and a card body. Cards are
@@ -60,7 +60,7 @@ stable, not incidental.
 
 **[OURS]** The transferable principle: *one persistent frame, grouped destinations, object
 actions in the header, utilities on the right*. The principle not to transfer: density of
-destinations. JUDEtector has five, and adding more would be costume.
+destinations. LOGIC has five, and adding more would be costume.
 
 ### 1.3 Page header and metric strip
 
@@ -73,7 +73,7 @@ with axes.
 **[INF]** Metric values ≈ 20–22 px, labels ≈ 11–12 px, card radius ≈ 8 px, border ≈ 1 px
 light grey, no visible shadow at rest.
 
-**[OURS]** JUDEtector has almost no real metrics to show on a consumer page (one model, one
+**[OURS]** LOGIC has almost no real metrics to show on a consumer page (one model, one
 class), so copying a four-card metric strip would mean inventing numbers. The principle to
 take is the *strip*: a single row of compact, equal-height facts — detection count, mean
 confidence, inference time, applied threshold — all genuinely measured.
@@ -89,7 +89,7 @@ switches input method inside the Input card.
 tab keeps sliders visible but secondary; API examples live in their own tab.
 
 **[OURS]** Three levels of disclosure are visible at once and none of them competes: page
-tabs (job), card tabs (output format), advanced panel (expert settings). JUDEtector currently
+tabs (job), card tabs (output format), advanced panel (expert settings). LOGIC currently
 has *zero* of these and puts per-box coordinates in a collapsed expander at the very bottom —
 which is disclosure in the wrong direction.
 
@@ -105,7 +105,7 @@ first-time user never faces an empty file dialog.
 **inference runs automatically** on upload, on example click, and on webcam capture; it
 re-runs when confidence, IoU or image size change.
 
-**[OURS]** JUDEtector must keep an explicit *Analyse image* action (see §9, decisions) — but
+**[OURS]** LOGIC must keep an explicit *Analyse image* action (see §9, decisions) — but
 the dropzone's internal structure (icon, prompt, "or click to browse", capability line) and
 the "secondary ways in" row are directly transferable, and we already have a Camera page to
 point at instead of a webcam tile.
@@ -126,7 +126,7 @@ preserved) and download the annotated image.
 
 **[OURS]** The list-plus-overlay pairing is the reference's strongest single idea for a
 detection product: the same detection is legible as a *shape on the image* and as a *row in a
-list*, tied by colour. JUDEtector currently offers neither (a dataframe of coordinates inside
+list*, tied by colour. LOGIC currently offers neither (a dataframe of coordinates inside
 an expander, and a flattened PNG).
 
 ### 1.7 States
@@ -147,21 +147,21 @@ surface is separated: an **API Docs** card with Python/JS/cURL prefilled with th
 sliders, a **JSON** tab, deployment endpoints and monitoring, and account/billing behind
 Settings. Inference parameters are exposed as three sliders, not as configuration files.
 
-**[OURS]** This validates JUDEtector's existing audience split (consumer pages versus hidden
+**[OURS]** This validates LOGIC's existing audience split (consumer pages versus hidden
 `/developer`) and suggests one improvement: technical *output* (raw records) should be a tab
 next to the human summary, not a mystery expander.
 
 ### 1.9 What must not be copied
 
 Ultralytics' lime accent, wordmark, card-for-card layout, icon choices, "Ask AI" affordance,
-marketing copy, and screenshots. JUDEtector keeps its own mark, its ochre-and-paper identity,
+marketing copy, and screenshots. LOGIC keeps its own mark, its ochre-and-paper identity,
 and its much smaller surface area.
 
 ---
 
 ## 2. Principles extracted, and what each one forces here
 
-| # | Principle (reference) | JUDEtector consequence |
+| # | Principle (reference) | LOGIC consequence |
 |---|---|---|
 | 1 | A persistent frame: rail + top bar + content band | Build a real `AppShell`; stop rendering loose documents per page |
 | 2 | Cards group one job, never decorate | Introduce `Card` with header/tabs/body/actions; delete free-floating sections |
@@ -175,7 +175,7 @@ and its much smaller surface area.
 
 ---
 
-## 3. JUDEtector audit — why it currently reads as unfinished
+## 3. LOGIC audit — why it currently reads as unfinished
 
 Measured in the working tree, not estimated:
 
@@ -270,7 +270,7 @@ Registry facts checked directly (`registry.npmjs.org`, `pypi.org`) on 2026-11-04
 - **If B (React): use Lucide**, one family, 1.5–2 px stroke at 16/20/24.
 - **Never both.** Mixing Lucide into a Streamlit app whose chrome is Material Symbols would be
   exactly the inconsistency this phase is meant to fix. The only non-icon mark is
-  JUDEtector's own logo.
+  LOGIC's own logo.
 - Hand-drawing UI glyphs is banned except the brand mark; the current specimen illustration
   stays as an illustration, not as iconography.
 
@@ -323,7 +323,7 @@ Why not B now:
   proposition is "it does not lie about what it detected".
 - The concrete gaps are narrow: image interaction, result density, navigation frame. A2
   addresses all three with one component and a component library, not a rewrite.
-- B's advantage is real but mostly in *breadth* (many screens, complex state). JUDEtector has
+- B's advantage is real but mostly in *breadth* (many screens, complex state). LOGIC has
   five pages and one workflow.
 
 **Exit ramp (documented, not built):** if the app grows multi-image/batch, video, or
@@ -344,7 +344,7 @@ layouts or assets.
 
 ```
 ┌──────────────────────┐
-│  ◤ JUDEtector        │   brand mark + wordmark (ochre rule inside the mark)
+│  ◤ LOGIC        │   brand mark + wordmark (ochre rule inside the mark)
 │                      │
 │  Workspace           │   group label, 11 px, muted, uppercase-lite tracking
 │  ▸ Home              │   active: ochre left rule 2px + white text + weight 600
@@ -356,7 +356,7 @@ layouts or assets.
 │                      │   flexible spacer
 │  Model               │
 │  ● Ready             │   status row: dot + label, clickable → explains state
-│  judah · 1 class     │   11 px muted, real registry values only
+│  logic · 1 class     │   11 px muted, real registry values only
 │                      │
 │  ◔ jane@…  ⚙  ?      │   user block: avatar, name, settings, help
 └──────────────────────┘
@@ -411,8 +411,8 @@ specimen on Home (the specimen moves to Help, where explaining the product belon
 │          │  │  │                             │  │  │ │⏱ 4 ms  │⚡ 34 ms │ 3 ms│ ││
 │          │  │  │   preview / viewer +        │  │  │ │Prepro. │Infer.  │Post │ ││
 │          │  │  │   overlays, zoom, pan       │  │  │ └────────┴────────┴─────┘ ││
-│          │  │  │                             │  │  │ ● judah        91.0% ▓▓▓ ││
-│          │  │  ╰─────────────────────────────╯  │  │ ● judah        62.0% ▓▓   ││
+│          │  │  │                             │  │  │ ● logic        91.0% ▓▓▓ ││
+│          │  │  ╰─────────────────────────────╯  │  │ ● logic        62.0% ▓▓   ││
 │          │  │  [−] [100%] [+]  [Fit]  [Overlay] │  │ ────────────────────────  ││
 │          │  │  sample.png · 1024×768 · 214 KB   │  │ Threshold 0.25 · IoU 0.45 ││
 │          │  │                                   │  │ [ Download annotated ]    ││
@@ -422,7 +422,7 @@ specimen on Home (the specimen moves to Help, where explaining the product belon
 ```
 
 Rules: the two panels are always present; results never displace the input. Only *measured*
-timings appear — JUDEtector records inference time, so the tile row shows **Inference** and
+timings appear — LOGIC records inference time, so the tile row shows **Inference** and
 **Total** unless pre/post are instrumented (they are not; see decisions §9.4). The results
 list row is the unit of meaning: colour dot ↔ overlay colour, class, confidence bar, value.
 `Details` holds per-box coordinates; `JSON` holds the raw records (technical, one level
@@ -454,7 +454,7 @@ runtime availability, recorded metrics, session runs, last error. Header carries
 │ ┌ Results ───────────────────────┐ │        │  ┌ Session ─────────────────────┐  │
 │ │ Results │ Details              │ │        │  │ 12 analyses · 82.4% mean     │  │
 │ │ 2 detections · 41 ms           │ │        │  └──────────────────────────────┘  │
-│ │ ● judah 91.0% ▓▓▓▓▓▓▓          │ │        │                                    │
+│ │ ● logic 91.0% ▓▓▓▓▓▓▓          │ │        │                                    │
 │ └────────────────────────────────┘ │        ├────────────────────────────────────┤
 ├────────────────────────────────────┤        │ [   Analyse an image   ]           │
 │ [    Analyse image    ]  [⬇]       │        └────────────────────────────────────┘

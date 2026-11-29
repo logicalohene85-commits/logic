@@ -42,8 +42,8 @@ from app.ui.theme import inject_theme
 __all__ = ["render"]
 
 _METRICS_SCHEMA_EXAMPLE = """{
-  "model_id": "judah-face-v1",
-  "model_name": "judah model v1",
+  "model_id": "logic-face-v1",
+  "model_name": "LOGIC detector v1",
   "split": "test",
   "evaluated_on": "2026-11-15",
   "source": "Evaluation on the held-out test split",
@@ -310,14 +310,14 @@ def _render_session_activity() -> None:
 # --------------------------------------------------------------------------
 def _render_setup_instructions(spec: ModelSpec | None) -> None:
     with st.expander("Connect weights", expanded=False):
-        weights_path = spec.weights_path if spec else config.DEFAULT_MODELS_DIR / "judah-face-v1/best.pt"
+        weights_path = spec.weights_path if spec else config.DEFAULT_MODELS_DIR / "best.pt"
         st.markdown(
             f"""
 Place trained Ultralytics weights at `{weights_path}`, or point the app at an
 existing file:
 
 ```bash
-export JUDETECTOR_MODEL_PATH=/absolute/path/to/best.pt
+export LOGIC_MODEL_PATH=/absolute/path/to/best.pt
 ```
 
 Then install the optional runtime and reload:

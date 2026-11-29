@@ -12,12 +12,13 @@ from app.core.errors import ModelLoadError, ModelUnavailableError
 from tests.conftest import FakeModel
 
 
-def _detector(weights, loader, *, labels=("judah",)):
+def _detector(weights, loader, *, labels=("logic",), label_aliases=None):
     return UltralyticsDetector(
         model_id="test-model",
         weights_path=weights,
         display_name="Test model",
         declared_labels=labels,
+        label_aliases=label_aliases,
         model_loader=loader,
     )
 
@@ -37,7 +38,7 @@ def test_load_with_missing_weights_raises_with_path(tmp_path, fake_loader):
     with pytest.raises(ModelUnavailableError) as excinfo:
         detector.load()
     assert str(missing) in str(excinfo.value)
-    assert "JUDETECTOR_MODEL_PATH" in str(excinfo.value)
+    assert "LOGIC_MODEL_PATH" in str(excinfo.value)
 
 
 def test_predict_before_load_raises(weights_file, fake_loader):
@@ -55,12 +56,33 @@ def test_load_is_idempotent_and_sets_ready(weights_file, fake_loader):
 
 
 def test_load_reads_labels_from_the_model_file(weights_file):
-    model = FakeModel(names={0: "judah", 1: "other"})
+    model = FakeModel(names={0: "logic", 1: "other"})
     detector = _detector(weights_file, lambda _p: model, labels=("stale",))
     assert detector.labels_source == "declared"
     detector.load()
-    assert detector.labels == ("judah", "other")
+    assert detector.labels == ("logic", "other")
     assert detector.labels_source == "model"
+
+
+def test_configured_label_alias_applies_to_loaded_names_and_detections(
+    weights_file, rgb_image
+):
+    model = FakeModel(
+        rows=[(10, 20, 30, 40, 0.9, 0)],
+        names={0: "trained_label"},
+    )
+    detector = _detector(
+        weights_file,
+        lambda _path: model,
+        labels=("logic",),
+        label_aliases={"trained_label": "logic"},
+    )
+
+    detector.load()
+    result = detector.predict(rgb_image, confidence=0.25, iou=0.45)
+
+    assert detector.labels == ("logic",)
+    assert result.detections[0].label == "logic"
 
 
 def test_labels_source_unknown_without_declared_or_loaded(weights_file, fake_loader):
@@ -101,7 +123,7 @@ def test_predict_returns_detections_from_model_output(weights_file, fake_loader,
 
     assert isinstance(result, DetectionResult)
     assert result.count == 2
-    assert [d.label for d in result.detections] == ["judah", "judah"]
+    assert [d.label for d in result.detections] == ["logic", "logic"]
     assert result.detections[0].box_xyxy == (10.0, 20.0, 110.0, 120.0)
     assert result.detections[0].confidence == pytest.approx(0.90)
     assert result.image_width == 320
@@ -171,19 +193,19 @@ def test_non_image_input_is_rejected(weights_file, fake_loader):
 def test_result_statistics():
     result = DetectionResult(
         detections=(
-            Detection((0, 0, 10, 10), 0.80, "judah"),
-            Detection((5, 5, 30, 40), 0.40, "judah"),
+            Detection((0, 0, 10, 10), 0.80, "logic"),
+            Detection((5, 5, 30, 40), 0.40, "logic"),
         )
     )
     assert result.count == 2
     assert result.mean_confidence == pytest.approx(0.60)
     assert result.min_confidence == pytest.approx(0.40)
     assert result.max_confidence == pytest.approx(0.80)
-    assert result.labels_present == ("judah",)
+    assert result.labels_present == ("logic",)
 
 
 def test_record_shape_is_stable():
-    record = Detection((10, 20, 40, 60), 0.123456, "judah").to_record()
+    record = Detection((10, 20, 40, 60), 0.123456, "logic").to_record()
     assert set(record) == {"label", "confidence", "x1", "y1", "width", "height"}
     assert record["confidence"] == 0.1235  # rounded for display only
     assert record["width"] == 30.0
