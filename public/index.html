@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1e2122" />
+    <meta
+      name="description"
+      content="LOGIC analyses an image with its trained object-detection model."
+    />
+    <title>LOGIC</title>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="wordmark" href="#/home" aria-label="LOGIC home">LOGIC</a>
+      <div class="topbar-status">
+        <span id="model-indicator" class="status-dot" aria-hidden="true"></span>
+        <span id="model-status" role="status">Checking model availability</span>
+      </div>
+    </header>
+    <div class="app-frame">
+      <nav class="rail" aria-label="Main navigation">
+        <div class="rail-group">
+          <button class="nav-link" type="button" data-page="home">Home</button>
+        </div>
+        <div class="rail-heading">Workspace</div>
+        <div class="rail-group">
+          <button class="nav-link" type="button" data-page="detect">Detect</button>
+          <button class="nav-link" type="button" data-page="camera">Camera</button>
+        </div>
+        <div class="rail-heading">Guidance</div>
+        <div class="rail-group">
+          <button class="nav-link" type="button" data-page="help">Help</button>
+        </div>
+        <p class="rail-privacy">Images are analysed in memory, not stored.</p>
+      </nav>
+      <main id="app-content" class="workspace" tabindex="-1"></main>
+    </div>
+    <noscript>LOGIC needs JavaScript enabled to run image analysis.</noscript>
+  </body>
+</html>

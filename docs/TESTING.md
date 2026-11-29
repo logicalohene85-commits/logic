@@ -10,8 +10,9 @@ python -m pytest -q --no-header -p no:cacheprovider
 ruff check .                  # lint
 ```
 
-No GPU, no PyTorch, no weights and no private images are required. The suite runs
-in about two seconds.
+No GPU, PyTorch, ONNX model weights or private images are required. API tests use
+FastAPI's test client and injected detector doubles; the suite runs without
+calling Vercel or Blob storage.
 
 ## Design
 
@@ -19,8 +20,10 @@ in about two seconds.
 |---|---|
 | Core logic | Pure functions and dataclasses, no Streamlit imports |
 | Model | A fake duck-typed model injected through `model_loader` — same code path as the real YOLO call |
+| ONNX | Fake ONNX Runtime sessions exercise raw YOLO and end-to-end output parsing |
 | Images | Synthetic Pillow images (blank canvases), so no personal data is involved |
 | Interface | `streamlit.testing.v1.AppTest`, each page run as a real Streamlit script |
+| Vercel API | FastAPI `TestClient` covers health, upload limits, no-model behavior and responses |
 | Repository rules | Executable checks on `.gitignore`, tracked files and weight/dataset presence |
 
 ## What is covered
@@ -35,6 +38,21 @@ in about two seconds.
 - Unknown class indices fall back to a neutral `class_<n>` label.
 - The module imports without Ultralytics installed; the missing-package error names
   `requirements-model.txt`.
+
+### ONNX inference — `tests/test_onnx_detector.py`
+- Class names are read from ONNX metadata and the configured `LOGIC` alias is applied.
+- YOLOv5 objectness and YOLOv8 class-score rows are decoded with adjustable thresholds
+  and class-aware non-maximum suppression.
+- End-to-end YOLO output (`xyxy`, confidence and class) maps boxes back through the
+  letterbox padding and suppresses duplicates without fabricating scores.
+- Unknown output shapes fail explicitly.
+
+### Vercel API — `tests/test_vercel_api.py`
+- The health endpoint reports missing local model files as unavailable.
+- A fake detector produces the exact JSON records and box coordinates returned by the
+  upload endpoint.
+- Missing model files return HTTP 503 with no fabricated detections; oversized images
+  are rejected; static files are served and path traversal is blocked.
 
 ### Registry — `tests/test_registry.py`
 - The committed `config/models.json` loads and describes the configured `logic`
@@ -155,15 +173,16 @@ in about two seconds.
 
 ### Repository hygiene — `tests/test_repo_hygiene.py`
 - `.gitignore` covers `*.pt`, `*.onnx`, `datasets/`, `runs/`, secrets.
-- No weights files and no dataset directories exist in the working tree.
+- No weights or private images are tracked; no dataset directories are present.
 - No binary media or weights are tracked by git.
 - `ultralytics` is not a hard requirement of the runtime app.
 
 ## Current result
 
 ```
-212 passed
+227 passed, 1 skipped
 ```
 
-Test counts by module are reported in the pull request. UI tests are marked `ui` and
-model-dependent tests would be marked `slow` (none currently require a real model).
+The skipped test covers the missing-Ultralytics path (Ultralytics is installed in
+the current environment). Git-backed hygiene checks pass when Git is on `PATH`.
+No model-dependent tests require private weights.

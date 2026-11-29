@@ -16,3 +16,6 @@ exclude = [".venv", "datasets", "runs"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
 ignore = ["E501"]
+
+[tool.vercel]
+entrypoint = "server:app"

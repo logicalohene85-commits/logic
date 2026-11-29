@@ -1,7 +1,8 @@
 # LOGIC
 
-**An AI-powered object-detection web application** — Python, Streamlit and a
-modular Ultralytics YOLO detector.
+**An AI-powered object-detection web application** — a Vercel-compatible
+FastAPI frontend and inference API, with a local Streamlit interface and a
+modular ONNX/Ultralytics detector.
 
 | | |
 |---|---|
@@ -10,11 +11,9 @@ modular Ultralytics YOLO detector.
 | **Programme** | BSc Information Technology |
 | **Institution** | Pentecost University |
 
-> **Status — Milestone 1 (application foundation) complete.**
-> The full interface, model-agnostic detection layer and automated test suite are
-> implemented. The model is configured to load `models/best.pt`, but weights are
-> excluded from Git; a fresh clone must supply them. See
-> [Connecting your model](docs/MODEL_INTEGRATION.md).
+The app has a Vercel-native interface and Python inference endpoint. The original
+Streamlit interface remains available for local use. Model files are excluded
+from Git; Vercel inference uses an ONNX export kept in a private Vercel Blob store.
 
 ---
 
@@ -56,44 +55,66 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-streamlit run app/main.py
+python -m uvicorn server:app --reload
 ```
 
-Open <http://localhost:8501>. The app starts fully without the ML stack; detection
-becomes available once weights and the optional packages are installed.
+Open <http://localhost:8000>. Without an ONNX model, the interface still opens
+and honestly reports that analysis is unavailable. To run the original local
+Streamlit interface instead, install `requirements-streamlit.txt` and run
+`streamlit run app/main.py`.
 
-## Deploy on Streamlit Community Cloud
+## Deploy on Vercel
 
-This project uses Streamlit and is intended to run on Streamlit Community Cloud,
-not Vercel. Push the project to GitHub, then:
+The Vercel deployment uses `server.py` (FastAPI) and the static interface in
+`public/`. It does not try to run Streamlit as a serverless function. Python
+3.13 is selected in `.python-version`; Vercel installs the application
+dependencies from `requirements.txt`.
 
-1. Sign in at <https://share.streamlit.io> with GitHub.
-2. Select **Create app** and choose this repository and branch.
-3. Set the app file path to `app/main.py`, then deploy.
+### Prepare the private model artifact
 
-Community Cloud installs the packages from `requirements.txt`. Model weights,
-datasets and private images are excluded by `.gitignore`; therefore the app can
-start without them, but detection stays unavailable until the trained model is
-provided to the deployed app. Do not commit model weights or private training data
-to a public repository.
-
-#### Serving from a tunnel, container or preview domain
-
-Streamlit refuses WebSocket connections whose `Origin` does not match the address
-the app is bound to, which shows up as a blank page behind a proxy. Allow your
-origin explicitly:
+The `.pt` checkpoint and `.onnx` export stay out of Git. Export the local
+checkpoint with the optional Ultralytics stack:
 
 ```bash
-streamlit run app/main.py --server.corsAllowedOrigins=https://your-app.example.com
+pip install -r requirements-model.txt
+python scripts/export_model_onnx.py
 ```
 
-Only if your proxy rewrites origins and you cannot set the allow-list, fall back to
-`--server.enableCORS false`. That accepts a WebSocket from any origin, so use it for
-trusted, short-lived preview environments rather than public deployments.
+Create and connect a **private** Vercel Blob store, then upload the export:
+
+```bash
+npm install --global vercel
+vercel link
+vercel blob create-store logic-model --access private --yes
+vercel env pull .env.local
+python scripts/upload_model_blob.py
+```
+
+The Blob store is private so the weights are not exposed in the public repository
+or at a public model URL. Connect the store to the Vercel project in all relevant
+environments. Vercel supplies `BLOB_STORE_ID` and OIDC credentials to the
+deployment. The app reads the model from `LOGIC_MODEL_BLOB_PATH`, which defaults
+to `models/logic-face-v1.onnx`. Do not put Blob tokens in source control.
+
+Import this repository into Vercel and deploy. The app is also runnable locally
+with the same API by exporting the model and setting a local path:
+
+```powershell
+$env:LOGIC_ONNX_PATH = (Resolve-Path .\models\logic-face-v1.onnx).Path
+python -m uvicorn server:app --reload
+```
+
+Verify the deployment at `/api/health`; `model_available` must be `true` before
+image analysis can run. Vercel deployments limit images to 4 MB to stay within
+the serverless request payload budget. Images are sent to the inference function
+for one request, processed in memory and not saved.
 
 ### Enable detection
 
+For the original Streamlit interface:
+
 ```bash
+pip install -r requirements-streamlit.txt
 pip install -r requirements-model.txt      # ultralytics + torch
 cp /path/to/your/best.pt models/best.pt
 # ...or leave the file where it is and:
@@ -102,7 +123,9 @@ export LOGIC_MODEL_PATH=/absolute/path/to/best.pt
 streamlit run app/main.py
 ```
 
-Full procedure and troubleshooting: [`docs/MODEL_INTEGRATION.md`](docs/MODEL_INTEGRATION.md).
+For the Vercel ONNX export and private upload, use the steps above. Full model
+integration notes for the Streamlit app:
+[`docs/MODEL_INTEGRATION.md`](docs/MODEL_INTEGRATION.md).
 
 ---
 
@@ -118,7 +141,7 @@ starts from the explicit *Analyse image* action.
 | **Detect** | Image on the left (upload, preview, file facts, *Analyse image*), results on the right (*Results* / *Details* / *JSON*), thresholds behind one **Params** popover |
 | **Camera** | Browser snapshot → the same pipeline and the same two-panel workspace, one still frame per capture (no live video) |
 | **Help** | How it works, what the numbers mean, privacy, honest limitations |
-| **Developer** (`/developer`, hidden) | Model resolution, weights paths, runtime availability, setup commands, dataset composition, recorded evaluation metrics, session activity |
+| **Developer** (`/developer`, hidden) | Model resolution, runtime availability, setup commands, dataset composition, recorded evaluation metrics and session activity; this page is only in the local Streamlit interface |
 
 ### Interface
 
@@ -143,10 +166,10 @@ around a light analysis workspace, with work happening in bordered cards.
   tabs and inputs inherit the language instead of being repainted.
 - `app/ui/nav.py` — Home, plus grouped *Workspace* (Detect, Camera) and *Guidance*
   (Help) destinations via Streamlit's own `st.navigation`.
+- `public/` — Vercel interface, with the same task-oriented pages and design
+  tokens implemented as static HTML, CSS and JavaScript.
 
-Icons are one family only — **Material Symbols Rounded**, which `st.Page(icon=...)`,
-`st.button(icon=...)` and `st.popover(icon=...)` render natively. There are no
-hand-drawn interface glyphs, and no second icon set anywhere.
+The Vercel interface uses no third-party frontend assets or tracking scripts.
 
 The rail carries the wordmark, the destinations, genuine model state (read from the
 registry; it never loads weights) and one privacy line. There is no account, avatar or
@@ -154,30 +177,27 @@ workspace switcher, because the application has none.
 
 The interface is split by audience. End users only ever see the workflow: no weights
 paths, dependency names, registry vocabulary, dataset statistics or evaluation
-configuration appear on Home, Detect, Camera or Help. Those live on the developer page.
+configuration appear on Home, Detect, Camera or Help. The hidden developer page is
+available only in the local Streamlit interface.
 
-That page is **hidden from the navigation, not protected by it** — Streamlit's
-`visibility="hidden"` hides a route; it does not authorise one. Open
-`/developer` directly, and restrict it at the hosting layer before any public
-deployment. Nothing in the interface claims access control.
-
-When inference is unavailable the user sees one plain line ("Image analysis is
-temporarily unavailable") while the technical cause is kept for the developer page.
+When inference is unavailable, the user sees a plain explanation and no detections or
+scores are shown.
 
 ---
 
 ## Project structure
 
 ```
-judetector/
+logic/
 ├── app/
-│   ├── main.py                  # entry point + navigation
+│   ├── main.py                  # local Streamlit entry point
 │   ├── views/                   # Home, Detect, Camera, Help, Developer
 │   ├── components/              # shared UI: pipeline, workflow, results, settings
 │   ├── ui/                      # design system: theme, components, navigation
-│   └── core/                    # Streamlit-free logic
+│   └── core/                    # reusable inference and image logic
 │       ├── config.py            # paths, defaults, env overrides
 │       ├── detector.py          # Detector interface + UltralyticsDetector
+│       ├── onnx_detector.py     # lightweight ONNX Runtime backend
 │       ├── registry.py          # model registry (multi-model)
 │       ├── metrics.py           # evaluation-record loading (never fabricates)
 │       ├── stats.py             # session statistics
@@ -185,11 +205,14 @@ judetector/
 │       ├── image_io.py          # decode, guard, encode
 │       ├── errors.py            # domain errors
 │       └── runtime.py           # Streamlit-cached wiring
-├── assets/                      # brand marks used by the sidebar and favicon
+├── public/                      # Vercel frontend (HTML, CSS, JavaScript)
+├── server.py                    # FastAPI/Vercel entry point and inference API
+├── scripts/                     # local ONNX export and private Blob upload
+├── assets/                      # Streamlit brand marks
 ├── config/models.json           # model registry (the swap point)
 ├── metrics/                     # evaluation records (none yet — by design)
-├── models/                      # weights go here (git-ignored)
-├── tests/                       # 232 automated tests
+├── models/                      # local weights and ONNX export (git-ignored)
+├── tests/                       # automated tests
 └── docs/                        # proposal, integration guide, testing
 ```
 
@@ -198,8 +221,9 @@ judetector/
 Views render; `components/pipeline.py` orchestrates; `core/detector.py` performs
 inference; `core/registry.py` decides *which* detector. Model loading is lazy and
 cached per process, threshold handling is validated at the boundary, and every
-failure mode returns a plain outcome object that the UI displays honestly instead
-of raising into a stack trace.
+failure mode returns a plain outcome object that the UI displays honestly. The
+Vercel API uses `core/onnx_detector.py` and caches its ONNX session per function
+instance; the model itself is loaded from the private Blob store.
 
 ---
 
@@ -208,11 +232,13 @@ of raising into a stack trace.
 | Setting | Default | Override |
 |---|---|---|
 | Model registry | `config/models.json` | `LOGIC_REGISTRY` |
-| Active weights | per registry entry | `LOGIC_MODEL_PATH` |
+| Streamlit `.pt` weights | `models/best.pt` | `LOGIC_MODEL_PATH` |
+| Local Vercel ONNX model | none | `LOGIC_ONNX_PATH` |
+| Vercel private model | `models/logic-face-v1.onnx` | `LOGIC_MODEL_BLOB_PATH` |
 | Metrics directory | `metrics/` | `LOGIC_METRICS_DIR` |
-| Confidence threshold | 0.25 | sidebar slider |
-| IoU threshold | 0.45 | sidebar slider |
-| Max upload | 25 MB | `.streamlit/config.toml` |
+| Confidence threshold | 0.25 | Params control |
+| IoU threshold | 0.45 | Params control |
+| Max upload | 25 MB Streamlit; 4 MB Vercel | platform constraint |
 | Max image dimension | 4000 px | `app/core/config.py` |
 
 ---
@@ -225,10 +251,10 @@ python -m pytest        # 144 passed
 ruff check .            # clean
 ```
 
-Coverage includes the detector contract, registry validation, metrics honesty rules,
-rendering, image guards, session statistics, repository hygiene, and interface tests
-driven by Streamlit's `AppTest` — including an end-to-end upload→detection test and
-its inverse (no weights ⇒ no detections). Details: [`docs/TESTING.md`](docs/TESTING.md).
+Coverage includes the detector contract, ONNX post-processing, registry validation,
+metrics honesty rules, image guards, session statistics, repository hygiene,
+Streamlit `AppTest` interface tests and the Vercel API's upload/error paths. Details:
+[`docs/TESTING.md`](docs/TESTING.md).
 
 ---
 
@@ -236,8 +262,9 @@ its inverse (no weights ⇒ no detections). Details: [`docs/TESTING.md`](docs/TE
 
 **Model (`logic-face-v1`)** — an Ultralytics detector whose checkpoint exposes
 `LOGIC` and `Class 0`; the app displays `LOGIC` as `logic`. It is subject-specific,
-not a validated general-purpose face detector. The weights are local and are not
-committed; no metrics are recorded in this repository yet.
+not a validated general-purpose face detector. `.pt` and `.onnx` artifacts are not
+committed; Vercel reads its ONNX export from private Blob storage. No metrics are
+recorded in this repository yet.
 
 **Dataset (`judy-face-detection`, declared by the author)** — 711 images
 (675 annotated, 36 reserved for later annotation), one class `logic`,
@@ -250,9 +277,10 @@ Evaluation numbers belong in `metrics/<model-id>.json` — see
 
 Detection is not recognition: LOGIC locates objects, it does not identify
 people. Images should only be processed with the knowledge and consent of the
-people in them. Uploads are processed in memory and are not written to disk;
-session statistics store filenames and counts, not image content. See the Help page
-in the running app for the full statement.
+people in them. Uploads are processed in memory and are not written to disk.
+Vercel session statistics live only in browser memory and contain counts and
+confidence values, not image content. See the Help page in the running app for the
+full statement.
 
 ## Roadmap
 

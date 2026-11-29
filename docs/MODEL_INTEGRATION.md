@@ -21,12 +21,14 @@ export LOGIC_MODEL_PATH=/absolute/path/to/best.pt
 
 The override applies to the **default** model in the registry.
 
-## 2. Install the ML stack
+## 2. Install the local Streamlit and ML stacks
 
-Inference needs PyTorch + Ultralytics, which are kept out of the default
-`requirements.txt` so the UI and test suite stay lightweight:
+The Vercel API uses ONNX Runtime from `requirements.txt`. To run the original
+Streamlit interface locally, install its dependencies and the optional PyTorch
+model stack:
 
 ```bash
+pip install -r requirements-streamlit.txt
 pip install -r requirements-model.txt
 ```
 
@@ -125,6 +127,20 @@ or a hosted API would all plug in the same way.
 See [`metrics/README.md`](../metrics/README.md). Short version: copy the numbers
 from your own run into `metrics/logic-face-v1.json` and the developer page (`/developer`)
 shows them verbatim. Until then it explicitly reports that no metrics are recorded.
+
+## Vercel deployment
+
+The Vercel API uses ONNX Runtime rather than PyTorch so the function remains within
+Vercel's Python bundle limits. Keep both `best.pt` and the generated ONNX export out
+of Git. Export with `python scripts/export_model_onnx.py`, then upload it to the
+private Vercel Blob store with `python scripts/upload_model_blob.py`. The complete
+store setup, environment requirements and deploy steps are in the
+[Vercel deployment section](../README.md#deploy-on-vercel).
+
+The exporter preserves the checkpoint's class names and records its ONNX output
+format. This matters for end-to-end YOLO models: their output rows are already
+`x1, y1, x2, y2, confidence, class`, not raw YOLO logits. The API handles that
+format and the common raw YOLOv5/v8 formats without loading PyTorch.
 
 ---
 

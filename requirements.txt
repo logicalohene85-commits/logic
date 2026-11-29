@@ -1,11 +1,9 @@
-# LOGIC runtime dependencies.
-# NOTE: `ultralytics` is intentionally NOT pinned here as a hard import path for the
-# application core -- DetectorService imports it lazily so the UI can start and report
-# a clear "model unavailable" state when the ML stack is absent.
-streamlit>=1.36,<2.0
+# Vercel FastAPI and ONNX Runtime dependencies.
+fastapi>=0.117.1,<1.0
+python-multipart>=0.0.20,<1.0
+python-dotenv>=1.0,<2.0
+onnxruntime>=1.20,<2.0
+vercel-blob>=0.5.0,<1.0
+uvicorn>=0.30,<1.0
 pillow>=10.0
 numpy>=1.24
-pandas>=2.0
-
-# Install this to actually run inference (see docs/MODEL_INTEGRATION.md):
-#   pip install -r requirements-model.txt
