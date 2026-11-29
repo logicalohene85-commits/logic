@@ -1,0 +1,21 @@
+[server]
+maxUploadSize = 25
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#8A5A00"
+backgroundColor = "#F4F2ED"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#16181A"
+borderColor = "#D0CBC1"
+baseRadius = "8px"
+buttonRadius = "6px"
+baseFontSize = 14
+
+[theme.sidebar]
+backgroundColor = "#1E2122"
+textColor = "#EDEBE6"
